@@ -279,6 +279,18 @@ form.add-form textarea{resize:vertical;min-height:50px}
 .event-row.alert{background:rgba(217,4,41,.14);box-shadow:inset 6px 0 0 #d90429}
 .event-row.alert .title{text-decoration:none;opacity:1;font-weight:800;color:#d90429}
 .event-row.alert::after{content:"NO CONSTA ENTREGADA EN EL CAMPUS";align-self:center;background:#d90429;color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px}
+/* MUY CERCA (entregas y exámenes a pocos días) y VENCIDA SIN ENTREGAR = rojo */
+.chip.urgent,.chip.overdue{background:#d90429!important;color:#fff!important;box-shadow:0 0 0 2px #ff8fa3;font-weight:800}
+.chip.urgent .chip-text,.chip.overdue .chip-text{opacity:1}
+.chip.overdue .chip-prefix::before{content:"\26A0 "}
+.event-row.urgent{background:rgba(217,4,41,.12);box-shadow:inset 6px 0 0 #d90429}
+.event-row.overdue{background:rgba(217,4,41,.20);box-shadow:inset 6px 0 0 #d90429, 0 0 0 2px #d90429}
+.event-row.urgent .title,.event-row.overdue .title{font-weight:800;color:#d90429}
+.urgency-badge{display:inline-block;background:#d90429;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.02em}
+.event-row.urgent .datebox,.event-row.overdue .datebox{color:#d90429;font-weight:700}
+.conv-block.overdue-block{border:2px solid #d90429}
+.conv-block.overdue-block .conv-head{color:#d90429}
+.day.past:not(.outside):has(.chip.overdue){opacity:1;filter:none}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) .chip.done{background:#1f3a2b!important;color:#7fd1a0!important}
   :root:not([data-theme="light"]) .chip.alert{background:#d90429!important;color:#fff!important}
@@ -1700,6 +1712,8 @@ dialog.app-modal::backdrop{
     return events.filter(function(e){ return e.date === iso && isSubjectVisible(e.subject); })
       .sort(function(a,b){
         if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+        var aU = urgencyRank(a), bU = urgencyRank(b);
+        if(aU !== bU) return aU - bU;
         var aPrio = (a.type === 'tarea' && a.avail && !a.done) ? 0 : 1;
         var bPrio = (b.type === 'tarea' && b.avail && !b.done) ? 0 : 1;
         if(aPrio !== bPrio) return aPrio - bPrio;
@@ -1895,8 +1909,39 @@ dialog.app-modal::backdrop{
   // Entregada (done) implica hecha.
   function isMade(e){ return !!(e.made || e.done); }
   function taskState(e){
+    var u = urgencyClass(e);
+    if(u) return u;
     if(e.type !== 'tarea' || e.done) return '';
     return e.made ? ' made' : (e.avail ? ' todo' : '');
+  }
+
+  // Urgencia: una entrega o examen sin completar a SOON_DAYS días o menos se pone en rojo;
+  // una entrega cuya fecha ya pasó sin marcar «Entregada» se queda en rojo y arriba.
+  var SOON_DAYS = 3;
+  function daysUntil(e){
+    var p = e.date.split('-');
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((d - t) / 86400000);
+  }
+  function isOverdue(e){ return e.type === 'tarea' && !e.done && e.date < todayIso(); }
+  function isSoon(e){
+    if(e.done || (e.type !== 'tarea' && e.type !== 'examen')) return false;
+    var n = daysUntil(e);
+    return n >= 0 && n <= SOON_DAYS;
+  }
+  function urgencyRank(e){ return isOverdue(e) ? 0 : (isSoon(e) ? 1 : 2); }
+  function urgencyClass(e){ return isOverdue(e) ? ' overdue' : (isSoon(e) ? ' urgent' : ''); }
+  function urgencyLabel(e){
+    if(isOverdue(e)){
+      var n = -daysUntil(e);
+      return 'VENCIDA HACE ' + n + (n === 1 ? ' DÍA' : ' DÍAS') + ' · SIN ENTREGAR';
+    }
+    if(isSoon(e)){
+      var d = daysUntil(e);
+      return d === 0 ? '¡HOY!' : (d === 1 ? '¡MAÑANA!' : 'EN ' + d + ' DÍAS');
+    }
+    return '';
   }
 
   function buildChip(e){
@@ -2124,6 +2169,13 @@ dialog.app-modal::backdrop{
     var metaTxt = document.createElement('span');
     metaTxt.textContent = metaBits.join(' · ');
     meta.appendChild(metaTxt);
+    var uLabel = urgencyLabel(e);
+    if(uLabel){
+      var ub = document.createElement('span');
+      ub.className = 'urgency-badge';
+      ub.textContent = uLabel;
+      meta.appendChild(ub);
+    }
     if(e.type === 'tarea' && showMade){
       var gl = document.createElement('label');
       gl.className = 'session-badge';
@@ -2171,6 +2223,8 @@ dialog.app-modal::backdrop{
 
   function sortEventsPriority(a, b){
     if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+    var aU = urgencyRank(a), bU = urgencyRank(b);
+    if(aU !== bU) return aU - bU;
     var aPrio = (a.type === 'tarea' && a.avail && !a.done) ? 0 : 1;
     var bPrio = (b.type === 'tarea' && b.avail && !b.done) ? 0 : 1;
     if(aPrio !== bPrio) return aPrio - bPrio;
@@ -2219,7 +2273,7 @@ dialog.app-modal::backdrop{
     renderToday();
     var card = document.getElementById('upcomingCard');
     var iso = todayIso();
-    var upcoming = events.filter(function(e){ return e.date > iso && isSubjectVisible(e.subject); })
+    var upcoming = events.filter(function(e){ return (e.date > iso || isOverdue(e)) && isSubjectVisible(e.subject); })
       .sort(sortEventsPriority)
       .slice(0, 40);
     card.innerHTML = '';
@@ -2267,9 +2321,21 @@ dialog.app-modal::backdrop{
       return;
     }
 
-    var availableTop = list.filter(function(e){ return !e.done && e.type === 'tarea' && e.avail; });
-    var pendingRest = list.filter(function(e){ return !e.done && !(e.type === 'tarea' && e.avail); });
+    var overdueTop = list.filter(isOverdue);
+    var availableTop = list.filter(function(e){ return !e.done && !isOverdue(e) && e.type === 'tarea' && e.avail; });
+    var pendingRest = list.filter(function(e){ return !e.done && !isOverdue(e) && !(e.type === 'tarea' && e.avail); });
     var completedBottom = list.filter(function(e){ return !!e.done; });
+
+    if(overdueTop.length){
+      var odBlock = document.createElement('div');
+      odBlock.className = 'card conv-block priority overdue-block';
+      var oh = document.createElement('div');
+      oh.className = 'conv-head';
+      oh.innerHTML = '⚠ Vencidas sin entregar <span class="group-badge">' + overdueTop.length + '</span>';
+      odBlock.appendChild(oh);
+      overdueTop.forEach(function(e){ odBlock.appendChild(buildEventRow(e, true, insideModal, type === 'tarea')); });
+      card.appendChild(odBlock);
+    }
 
     if(availableTop.length){
       var prioBlock = document.createElement('div');
