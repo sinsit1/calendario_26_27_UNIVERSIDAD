@@ -288,6 +288,7 @@ form.add-form textarea{resize:vertical;min-height:50px}
 .event-row.urgent .title,.event-row.overdue .title{font-weight:800;color:#d90429}
 .urgency-badge{display:inline-block;background:#d90429;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.02em}
 .event-row.urgent .datebox,.event-row.overdue .datebox{color:#d90429;font-weight:700}
+.tentative-badge{display:inline-block;border:1px dashed var(--muted);color:var(--muted);font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;font-style:italic}
 .conv-block.overdue-block{border:2px solid #d90429}
 .conv-block.overdue-block .conv-head{color:#d90429}
 .day.past:not(.outside):has(.chip.overdue){opacity:1;filter:none}
@@ -1917,16 +1918,19 @@ dialog.app-modal::backdrop{
 
   // Urgencia: una entrega o examen sin completar a SOON_DAYS días o menos se pone en rojo;
   // una entrega cuya fecha ya pasó sin marcar «Entregada» se queda en rojo y arriba.
+  // Solo cuentan las entregas ya publicadas en Campus («Disponible»): hasta entonces
+  // la fecha es orientativa (sale de la guía y los profesores no siempre la cumplen).
   var SOON_DAYS = 3;
+  function isTentative(e){ return e.type === 'tarea' && !e.done && !e.avail; }
   function daysUntil(e){
     var p = e.date.split('-');
     var d = new Date(+p[0], +p[1]-1, +p[2]);
     var t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     return Math.round((d - t) / 86400000);
   }
-  function isOverdue(e){ return e.type === 'tarea' && !e.done && e.date < todayIso(); }
+  function isOverdue(e){ return e.type === 'tarea' && !e.done && !!e.avail && e.date < todayIso(); }
   function isSoon(e){
-    if(e.done || (e.type !== 'tarea' && e.type !== 'examen')) return false;
+    if(e.done || (e.type !== 'tarea' && e.type !== 'examen') || isTentative(e)) return false;
     var n = daysUntil(e);
     return n >= 0 && n <= SOON_DAYS;
   }
@@ -2175,6 +2179,12 @@ dialog.app-modal::backdrop{
       ub.className = 'urgency-badge';
       ub.textContent = uLabel;
       meta.appendChild(ub);
+    } else if(isTentative(e)){
+      var tb = document.createElement('span');
+      tb.className = 'tentative-badge';
+      tb.textContent = 'Fecha orientativa · aún no publicada';
+      tb.title = 'Marca «Disponible» cuando aparezca en Campus y pon la fecha real';
+      meta.appendChild(tb);
     }
     if(e.type === 'tarea' && showMade){
       var gl = document.createElement('label');
