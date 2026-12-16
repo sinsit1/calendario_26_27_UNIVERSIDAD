@@ -837,10 +837,10 @@ dialog.app-modal::backdrop{
     {code:'80347', name:'Fundamentos de Programación', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'1C', status:'passed', grade:8.0, conv:'Reconocida 31/07/2026 (Programación)', recognized:true},
     {code:'80348', name:'Fundamentos de Computadores', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'1C', status:'enrolled', grade:null, recognized:false},
     {code:'80349', name:'Álgebra', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'passed', grade:9.8, conv:'2025-26 Junio · Matrícula de Honor', recognized:false},
-    {code:'80350', name:'Lógica y Matemáticas Discretas', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'pending', grade:null, recognized:false},
+    {code:'80350', name:'Lógica y Matemáticas Discretas', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'enrolled', grade:null, recognized:false},
     {code:'80351', name:'Metodología de Programación', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'passed', grade:8.0, conv:'Reconocida 31/07/2026 (Programación)', recognized:true},
-    {code:'80352', name:'Organización y Gestión de Empresas', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'pending', grade:null, recognized:false},
-    {code:'80353', name:'Tecnología y Organización de Computadores', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'pending', grade:null, recognized:false},
+    {code:'80352', name:'Organización y Gestión de Empresas', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'enrolled', grade:null, recognized:false},
+    {code:'80353', name:'Tecnología y Organización de Computadores', credits:6, type:'FORMACIÓN BÁSICA', course:'1º', term:'2C', status:'enrolled', grade:null, recognized:false},
 
     // 2º Curso - Obligatoria
     {code:'80354', name:'Sistemas Operativos', credits:6, type:'OBLIGATORIA', course:'2º', term:'1C', status:'passed', grade:10.0, conv:'Reconocida 31/07/2026 (Sistemas informáticos)', recognized:true},
@@ -849,9 +849,9 @@ dialog.app-modal::backdrop{
     {code:'80357', name:'Interfaces Usuario / Computador', credits:6, type:'OBLIGATORIA', course:'2º', term:'1C', status:'passed', grade:10.0, conv:'Reconocida 31/07/2026 (Diseño de interfaces web)', recognized:true},
     {code:'80358', name:'Estructura de Datos y Algoritmos', credits:6, type:'OBLIGATORIA', course:'2º', term:'1C', status:'enrolled', grade:null, recognized:false},
     {code:'80359', name:'Bases de Datos', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'passed', grade:8.0, conv:'Reconocida 31/07/2026 (Bases de Datos)', recognized:true},
-    {code:'80360', name:'Fundamentos de Redes', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'pending', grade:null, recognized:false},
+    {code:'80360', name:'Fundamentos de Redes', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'enrolled', grade:null, recognized:false},
     {code:'80361', name:'Fundamentos de Ingeniería de Software', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'passed', grade:10.0, conv:'Reconocida 31/07/2026 (Entornos de desarrollo)', recognized:true},
-    {code:'80362', name:'Sistemas Concurrentes y Distribuidos', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'pending', grade:null, recognized:false},
+    {code:'80362', name:'Sistemas Concurrentes y Distribuidos', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'enrolled', grade:null, recognized:false},
     {code:'80363', name:'Ética, Legislación y Profesión', credits:6, type:'OBLIGATORIA', course:'2º', term:'2C', status:'passed', grade:8.6, conv:'2025-26 Junio', recognized:false},
 
     // 3º Curso - Obligatoria (1C)
@@ -862,7 +862,7 @@ dialog.app-modal::backdrop{
     {code:'80368', name:'Diseño y Desarrollo de Sistemas de Información', credits:6, type:'OBLIGATORIA', course:'3º', term:'1C', status:'pending', grade:null, recognized:false},
 
     // Mención en Tecnologías de la Información (3º 2C y 4º 1C)
-    {code:'80402', name:'Sistemas operativos avanzados', credits:6, type:'OBLIGATORIA', course:'3º', term:'2C (Mención TI)', status:'pending', grade:null, recognized:false},
+    {code:'80402', name:'Sistemas operativos avanzados', credits:6, type:'OBLIGATORIA', course:'3º', term:'2C (Mención TI)', status:'enrolled', grade:null, recognized:false},
     {code:'80403', name:'Seguridad informática', credits:6, type:'OBLIGATORIA', course:'3º', term:'2C (Mención TI)', status:'pending', grade:null, recognized:false},
     {code:'80404', name:'Redes corporativas', credits:6, type:'OBLIGATORIA', course:'3º', term:'2C (Mención TI)', status:'pending', grade:null, recognized:false},
     {code:'80405', name:'Aplicaciones web', credits:6, type:'OBLIGATORIA', course:'3º', term:'2C (Mención TI)', status:'passed', grade:9.5, conv:'Reconocida 31/07/2026 (D. web entorno cliente 9,0 + servidor 10,0; nota media estimada)', recognized:true},
@@ -1004,7 +1004,14 @@ dialog.app-modal::backdrop{
     'Fundamentos de Computadores',
     'Teoría de Autómatas y Lenguajes Formales',
     'Proyectos de Programación',
-    'Arquitectura de Computadores'
+    'Arquitectura de Computadores',
+    // 2º semestre 2026-27
+    'Lógica y Matemáticas Discretas',
+    'Organización y Gestión de Empresas',
+    'Tecnología y Organización de Computadores',
+    'Fundamentos de Redes',
+    'Sistemas Concurrentes y Distribuidos',
+    'Sistemas operativos avanzados'
   ];
 
   var SUBJECT_OVERRIDES = {
@@ -1130,6 +1137,14 @@ dialog.app-modal::backdrop{
 
   loadSubjectCfg();
   loadExpOverrides();
+  // Activa una sola vez las asignaturas del 2º semestre en navegadores con configuración ya guardada.
+  try{
+    if(!window.localStorage.getItem('mi-semestre-2sem-2627-v1')){
+      ENROLLED_DEFAULT_NAMES.slice(-6).forEach(function(n){ subjectCfg.visible[n] = true; });
+      saveSubjectCfg();
+      window.localStorage.setItem('mi-semestre-2sem-2627-v1', '1');
+    }
+  }catch(e){}
   loadTaskGrades();
 
   function isSubjectVisible(subject){
